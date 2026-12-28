@@ -19,7 +19,7 @@ const errorText = (error: unknown): string =>
       : 'Could not send the link';
 
 /**
- * Soft email verification made visible: an unconfirmed account is fully usable,
+ * Soft email verification made visible: an unconfirmed account is usable with existing memberships,
  * so this is a quiet notice in the login card's language rather than a wall. It
  * renders nothing once the address is confirmed, which is why the shell can mount
  * it unconditionally.
