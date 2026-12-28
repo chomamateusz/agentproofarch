@@ -1,3 +1,4 @@
+# Disposable CI sources: server RELEASE.2025-04-22T22-12-26Z, client RELEASE.2025-04-16T18-13-26Z.
 FROM golang:1.24.2-bookworm@sha256:79390b5e5af9ee6e7b1173ee3eac7fadf6751a545297672916b59bfa0ecf6f71 AS server-build
 ADD --checksum=sha256:ac3bc23e5d91981a89921800a931a59aad27146434f952e9a79076b919d8a661 https://codeload.github.com/minio/minio/tar.gz/f19c534b9f457773dcd043d977433e1a71525c3b /source.tar.gz
 WORKDIR /source

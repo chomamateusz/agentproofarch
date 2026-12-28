@@ -18,8 +18,6 @@ before that lives in the git history only.
 
 - Build disposable DR MinIO images from pinned upstream sources when public release images are unavailable ([#133](https://github.com/chomamateusz/agentproofarch/pull/133)).
 
-### Fixed
-
 - Acquire the request tracer after SDK registration so OpenTelemetry API 1.10 records spans instead of retaining a no-op tracer ([#133](https://github.com/chomamateusz/agentproofarch/pull/133)).
 
 - Permit the Renovate actor to run the fail-closed AI review without allowing other bots ([#133](https://github.com/chomamateusz/agentproofarch/pull/133)).
