@@ -1,5 +1,7 @@
 # Changelog
 
+- Updated `actions/setup-node` from v4.4.0 to v7.2.0 with pinned upstream SHA ([#136](https://github.com/chomamateusz/agentproofarch/pull/136)).
+
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
