@@ -19,7 +19,7 @@ const errorText = (error: unknown): string =>
       : 'Could not send the link';
 
 /**
- * Soft email verification made visible: an unconfirmed account is fully usable,
+ * Soft email verification made visible: an unconfirmed account is usable with existing memberships,
  * so this is a quiet notice in the login card's language rather than a wall. It
  * renders nothing once the address is confirmed, which is why the shell can mount
  * it unconditionally.
@@ -57,8 +57,8 @@ export const EmailVerificationBanner = ({ account }: { account: Account | null }
       }
     >
       <FinePrint variant="caption" component="p">
-        {account.email} is not confirmed yet. Everything here works without it — confirming only
-        unlocks creating your own tenant.
+        {account.email} is not confirmed yet. Your account works without it — confirming
+        unlocks creating your own tenant and claiming a provisioned membership.
       </FinePrint>
       {resend.isSuccess ? (
         <FinePrint variant="caption" component="p" sx={{ mt: '0.4rem' }}>

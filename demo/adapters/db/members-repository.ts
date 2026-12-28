@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 
 import { memberSchema, type Member } from '#core/domain/index.js';
 import type { MemberRepository } from '#core/server/index.js';
@@ -43,15 +43,20 @@ export const createMemberRepository = (db: Db): MemberRepository => ({
     await db
       .update(members)
       .set({
-        userId: member.userId,
         email: member.email,
         displayName: member.displayName,
         tags: member.tags,
         marketingConsents: member.marketingConsents,
         externalCustomerIds: member.externalCustomerIds,
-        lastSeenAt: member.lastSeenAt,
       })
       .where(and(eq(members.tenantId, member.tenantId), eq(members.id, member.id)));
+  },
+  claimUnbound: async (tenantId, email, userId, lastSeenAt) => {
+    const rows = await db.update(members)
+      .set({ userId, lastSeenAt })
+      .where(and(eq(members.tenantId, tenantId), eq(members.email, email), isNull(members.userId)))
+      .returning();
+    return rows[0] ? toMember(rows[0]) : null;
   },
   deleteByTenantAndId: async (tenantId, id) => {
     const deleted = await db

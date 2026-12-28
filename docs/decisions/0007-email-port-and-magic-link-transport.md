@@ -66,7 +66,7 @@ Two forces reshaped that sketch:
    to be kept off production.
 
 4. **Member↔user binding on first sign-in (US-026).** A member provisioned by
-   `ensureMember` has a null `userId` until they first authenticate. Binding
+   `ensureMember` has a null `userId` until they authenticate with a verified email. Binding
    happens in `resolveIdentity`: when no member is yet bound to the account, the
    (tenant, email) member row is claimed (`bindMemberOnSignIn`). It is tenant-
    aware (resolution knows the tenant), idempotent (a bound account short-circuits
@@ -90,3 +90,5 @@ Two forces reshaped that sketch:
 - The originally-sketched Resend/`console` split is superseded. Future non-auth
   transactional mail (order receipt, export-ready notice) reuses `sendMail` from
   a use-case; per-tenant branded senders remain a when-triggered extension.
+
+New email-based claims require `emailVerified` from the authenticated session. The repository must atomically update only an unbound row scoped by tenant and email and return that row; a lost claim grants no membership. Existing account-ID bindings remain valid.

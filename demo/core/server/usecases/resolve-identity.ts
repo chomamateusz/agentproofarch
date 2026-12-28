@@ -73,15 +73,15 @@ export const resolveIdentity = async (
   if (!tenant.value) return ok(base);
 
   const staffGrant = await deps.tenantAccess.findStaffGrant(user.userId, { tenantId: tenant.value.tenant.id });
-  // US-026: a member provisioned with a null userId is claimed on this first
-  // authenticated resolution (magic link, social, any method), so an
-  // already-bound account short-circuits before the bind read.
-  const member =
+  // Existing bindings remain valid; new email-based claims require verification.
+  let member =
     (await deps.tenantAccess.findMember(user.userId, tenant.value.tenant.id)) ??
     (await bindMemberOnSignIn(
-      { tenantId: tenant.value.tenant.id, userId: user.userId, email: user.email },
+      { tenantId: tenant.value.tenant.id, userId: user.userId, email: user.email, emailVerified: user.emailVerified },
       deps,
     ));
+
+  if (!member && user.emailVerified) member = await deps.tenantAccess.findMember(user.userId, tenant.value.tenant.id);
 
   if (!staffGrant && !member) {
     return tenant.value.source === 'custom-domain'

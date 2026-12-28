@@ -227,7 +227,7 @@ export const createAuth = (db: Db, settings: AuthSettings) =>
       updateAge: AUTH_POLICY.sessionUpdateAgeSeconds,
     },
     // SOFT verification: an account works the moment it exists — sign-in, boards,
-    // membership — and only `tenant:create` waits for the confirmation
+    // existing membership — while new email-based member claims and `tenant:create` wait for confirmation
     // (core/domain/authorization.ts). Hence `requireEmailVerification` stays off
     // explicitly rather than by default, while the mail goes out on sign-up.
     emailVerification: {
@@ -237,7 +237,7 @@ export const createAuth = (db: Db, settings: AuthSettings) =>
         await settings.email.sendMail({
           to: user.email,
           subject: emailVerificationSubject,
-          text: `Confirm your Agentproofarch email address:\n\n${url}\n\nYour account already works without this — confirming only unlocks creating your own tenant.`,
+          text: `Confirm your Agentproofarch email address:\n\n${url}\n\nYour account already works without this — confirming unlocks creating your own tenant and claiming a provisioned membership.`,
           link: url,
         });
       },

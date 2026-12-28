@@ -60,6 +60,14 @@ const fakeMembers = (rows: Member[]): MemberRepository => ({
     const index = rows.findIndex((r) => r.id === member.id);
     if (index >= 0) rows[index] = member;
   },
+  claimUnbound: async (tenantId, email, userId, lastSeenAt) => {
+    const index = rows.findIndex((m) => m.tenantId === tenantId && m.email === email && m.userId === null);
+    const member = rows[index];
+    if (!member) return null;
+    const bound = { ...member, userId, lastSeenAt };
+    rows[index] = bound;
+    return bound;
+  },
   deleteByTenantAndId: async () => 0,
 });
 
@@ -89,6 +97,27 @@ const deps = (
 });
 
 describe('resolveIdentity', () => {
+  it('requires verified email for a new claim and resolves it after verification', async () => {
+    const rows = [{ ...member, userId: null }];
+    const dependencies = deps([], [], rows);
+    const request = { host: 'acme.localhost', tenantHeader: null };
+    expect(await resolveIdentity({ ...user, emailVerified: false }, request, dependencies))
+      .toMatchObject({ ok: false, error: { code: 'tenant_not_found' } });
+    expect(rows[0]?.userId).toBeNull();
+    expect(await resolveIdentity(user, request, dependencies))
+      .toMatchObject({ ok: true, value: { memberId: member.id } });
+    expect(rows[0]?.userId).toBe(user.userId);
+  });
+  it('resolves simultaneous first requests from the same verified account', async () => {
+    const rows = [{ ...member, userId: null }];
+    const dependencies = deps([], [], rows);
+    const request = { host: 'acme.localhost', tenantHeader: null };
+    const results = await Promise.all([resolveIdentity(user, request, dependencies), resolveIdentity(user, request, dependencies)]);
+    expect(results).toHaveLength(2);
+    for (const result of results) expect(result).toMatchObject({ ok: true, value: { memberId: member.id } });
+    expect(rows[0]?.userId).toBe(user.userId);
+  });
+
   it('rejects anonymous requests', async () => {
     const result = await resolveIdentity(null, { host: 'localhost', tenantHeader: null }, deps([]));
     expect(result).toMatchObject({ ok: false, error: { code: 'unauthorized' } });

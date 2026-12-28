@@ -64,6 +64,14 @@ const fakeRepo = (initial: Member[] = []) => {
     update: async (row) => {
       store = store.map((existing) => (existing.id === row.id ? row : existing));
     },
+    claimUnbound: async (tenantId, email, userId, lastSeenAt) => {
+      const index = store.findIndex((m) => m.tenantId === tenantId && m.email === email && m.userId === null);
+      const member = store[index];
+      if (!member) return null;
+      const bound = { ...member, userId, lastSeenAt };
+      store[index] = bound;
+      return bound;
+    },
     deleteByTenantAndId: async (tenantId, id) => {
       const before = store.length;
       store = store.filter((row) => !(row.tenantId === tenantId && row.id === id));

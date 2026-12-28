@@ -44,6 +44,7 @@ const depsWith = (findBySlug: AppDeps['tenants']['findBySlug']): AppDeps => ({
     findByTenantAndId: async () => null,
     create: async () => {},
     update: async () => {},
+    claimUnbound: async () => null,
     deleteByTenantAndId: async () => 0,
   },
   staff: {

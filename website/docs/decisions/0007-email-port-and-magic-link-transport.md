@@ -58,7 +58,7 @@ The magic-link smoke and e2e phases therefore do the **same round-trip a human m
 
 ### 4. Member↔user binding on first sign-in 🔗 \{#4-memberuser-binding-on-first-sign-in}
 
-A member provisioned by `ensureMember` has a **null `userId`** until they first authenticate. Binding happens in `resolveIdentity`: when no member is yet bound to the account, the (tenant, email) member row is claimed via `bindMemberOnSignIn`. It is tenant-aware (resolution already knows the tenant), **idempotent** (a bound account short-circuits before the bind read), and **safe** (a member already bound to a different account is never re-bound or granted). It carries no capability — a system step gated by an established session, like tenant resolution itself.
+A member provisioned by `ensureMember` has a **null `userId`** until they authenticate with a verified email. Binding happens in `resolveIdentity`: when no member is yet bound to the account, the (tenant, email) member row is claimed via `bindMemberOnSignIn`. It is tenant-aware (resolution already knows the tenant), **idempotent** (a bound account short-circuits before the bind read), and **safe** (a member already bound to a different account is never re-bound or granted). It carries no capability — a system step gated by an established session, like tenant resolution itself.
 
 ## Alternatives considered 🔀 \{#alternatives-considered}
 
@@ -87,3 +87,5 @@ A member provisioned by `ensureMember` has a **null `userId`** until they first 
 :::
 
 Rendered architecture for the port set: [Ports & adapters](../architecture/ports-and-adapters.md).
+
+New email-based claims require `emailVerified` from the authenticated session. The repository must atomically update only an unbound row scoped by tenant and email and return that row; a lost claim grants no membership. Existing account-ID bindings remain valid.

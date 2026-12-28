@@ -23,6 +23,8 @@ export interface MemberRepository {
   findByTenantAndId(tenantId: string, id: string): Promise<Member | null>;
   create(member: Member): Promise<void>;
   update(member: Member): Promise<void>;
+  /** MUST ATOMIC: claim only an unbound row matching tenant and email; return only the updated row. */
+  claimUnbound(tenantId: string, email: string, userId: string, lastSeenAt: string): Promise<Member | null>;
   deleteByTenantAndId(tenantId: string, id: string): Promise<number>;
 }
 
