@@ -1,6 +1,5 @@
 # Changelog
 
-- Updated `actions/checkout` from v4.3.0 to v7.0.1 with pinned upstream SHA ([#134](https://github.com/chomamateusz/agentproofarch/pull/134)).
 
 All notable changes to this project are documented in this file.
 
@@ -15,6 +14,10 @@ at PR [#45](https://github.com/chomamateusz/agentproofarch/pull/45); everything
 before that lives in the git history only.
 
 ## 2026-12-28
+
+### Changed
+
+- Updated `actions/checkout` from v4.3.0 to v7.0.1 with pinned upstream SHA ([#134](https://github.com/chomamateusz/agentproofarch/pull/134)).
 
 ### Fixed
 
