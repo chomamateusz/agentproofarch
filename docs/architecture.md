@@ -713,13 +713,14 @@ point: the value is unchanged, the decision is now ours.
   *deliberately absent* — they push people towards predictable mutations of a
   short secret. Adding one back is a policy change, not a hardening tweak.
 - **Email verification is SOFT.** An account works the moment it exists: sign-in,
-  boards, membership, everything — `requireEmailVerification` stays off
+  boards and existing membership — `requireEmailVerification` stays off
   explicitly. The confirmation mail goes out on sign-up through the same
   `EmailPort` seam as the magic link and the reset mail (§Storage and email
-  ports), and the emailed link marks the address verified. The **only** thing an
-  unconfirmed address cannot do is `tenant:create` (§Authorization) — the one
-  action that creates a durable instance-level object under an address nobody
-  proved. `AuthPort` carries `emailVerified` into `Identity`, `/api/me` reports
+  ports), and the emailed link marks the address verified. An unconfirmed address cannot create a tenant (`tenant:create`, §Authorization)
+  or claim a provisioned member by email. A new member claim requires the session
+  email to be verified and a **MUST ATOMIC** conditional update scoped by tenant,
+  email and `user_id IS NULL`, returning only the updated row. A lost claim
+  grants no membership; existing account-ID bindings keep working. `AuthPort` carries `emailVerified` into `Identity`, `/api/me` reports
   it, and the web shell renders a quiet banner with a resend action for as long
   as it is false — on a tenant host the caller cannot access, `/api/me` is a
   `forbidden` carrying no address, so the onboarding card states only that the

@@ -90,3 +90,5 @@ Two forces reshaped that sketch:
 - The originally-sketched Resend/`console` split is superseded. Future non-auth
   transactional mail (order receipt, export-ready notice) reuses `sendMail` from
   a use-case; per-tenant branded senders remain a when-triggered extension.
+
+New email-based claims require `emailVerified` from the authenticated session. The repository must atomically update only an unbound row scoped by tenant and email and return that row; a lost claim grants no membership. Existing account-ID bindings remain valid.

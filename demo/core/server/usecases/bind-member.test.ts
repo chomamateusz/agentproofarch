@@ -37,6 +37,14 @@ const repo = (rows: Member[]): { deps: { members: MemberRepository; clock: { now
           const i = store.findIndex((r) => r.id === m.id);
           if (i >= 0) store[i] = m;
         },
+        claimUnbound: async (tenantId, email, userId, lastSeenAt) => {
+          const index = store.findIndex((m) => m.tenantId === tenantId && m.email === email && m.userId === null);
+          const member = store[index];
+          if (!member) return null;
+          const bound = { ...member, userId, lastSeenAt };
+          store[index] = bound;
+          return bound;
+        },
         deleteByTenantAndId: async () => 0,
       },
     },
@@ -44,11 +52,28 @@ const repo = (rows: Member[]): { deps: { members: MemberRepository; clock: { now
 };
 
 describe('bindMemberOnSignIn', () => {
+  it('leaves unverified email membership unbound without touching the repository', async () => {
+    const { deps, rows } = repo([provisioned]);
+    deps.members.claimUnbound = async () => { throw new Error('must not claim'); };
+    expect(await bindMemberOnSignIn(
+      { tenantId: 't-acme', userId: 'user-99', email: 'mag@example.com', emailVerified: false }, deps,
+    )).toBeNull();
+    expect(rows[0]).toEqual(provisioned);
+  });
+
+  it('returns only one winner for concurrent verified claims', async () => {
+    const { deps, rows } = repo([provisioned]);
+    const results = await Promise.all(['user-a', 'user-b'].map((userId) => bindMemberOnSignIn(
+      { tenantId: 't-acme', userId, email: 'mag@example.com', emailVerified: true }, deps,
+    )));
+    expect(results.filter((member) => member !== null)).toHaveLength(1);
+    expect(results.find((member) => member !== null)).toEqual(rows[0]);
+  });
   it('claims a provisioned (null userId) member and stamps lastSeenAt', async () => {
     const { deps, rows } = repo([provisioned]);
 
     const bound = await bindMemberOnSignIn(
-      { tenantId: 't-acme', userId: 'user-99', email: 'mag@example.com' },
+      { tenantId: 't-acme', userId: 'user-99', email: 'mag@example.com', emailVerified: true },
       deps,
     );
 
@@ -61,7 +86,7 @@ describe('bindMemberOnSignIn', () => {
   it('is a no-op when no member exists for (tenant, email)', async () => {
     const { deps } = repo([]);
     const bound = await bindMemberOnSignIn(
-      { tenantId: 't-acme', userId: 'user-99', email: 'nobody@example.com' },
+      { tenantId: 't-acme', userId: 'user-99', email: 'nobody@example.com', emailVerified: true },
       deps,
     );
     expect(bound).toBeNull();
@@ -72,7 +97,7 @@ describe('bindMemberOnSignIn', () => {
     const { deps, rows } = repo([alreadyBound]);
 
     const bound = await bindMemberOnSignIn(
-      { tenantId: 't-acme', userId: 'user-intruder', email: 'mag@example.com' },
+      { tenantId: 't-acme', userId: 'user-intruder', email: 'mag@example.com', emailVerified: true },
       deps,
     );
 
@@ -84,7 +109,7 @@ describe('bindMemberOnSignIn', () => {
     const otherTenant: Member = { ...provisioned, id: 'member-2', tenantId: 't-globex' };
     const { deps, rows } = repo([provisioned, otherTenant]);
 
-    await bindMemberOnSignIn({ tenantId: 't-acme', userId: 'user-99', email: 'mag@example.com' }, deps);
+    await bindMemberOnSignIn({ tenantId: 't-acme', userId: 'user-99', email: 'mag@example.com', emailVerified: true }, deps);
 
     expect(rows.find((r) => r.id === 'member-1')?.userId).toBe('user-99');
     expect(rows.find((r) => r.id === 'member-2')?.userId).toBeNull();

@@ -12,6 +12,12 @@ This file was backfilled on 2026-07-26 from merged pull-request history and star
 at PR [#45](https://github.com/chomamateusz/agentproofarch/pull/45); everything
 before that lives in the git history only.
 
+## 2026-12-28
+
+### Fixed
+
+- Require verified session email and an atomic repository update for new provisioned membership claims ([#131](https://github.com/chomamateusz/agentproofarch/issues/131)).
+
 ## 2026-08-05
 
 ### Added
