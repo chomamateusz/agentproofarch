@@ -10,8 +10,6 @@ import type { AppError, Identity } from '#core/domain/index.js';
 
 type TelemetryVars = { Variables: { identity?: Identity } };
 
-const tracer = trace.getTracer('apps/server');
-
 const SERVER_ERROR_STATUS = 500;
 
 /**
@@ -53,6 +51,7 @@ export const telemetryMiddleware = async (c: Context<TelemetryVars>, next: Next)
   const path = new URL(c.req.url).pathname;
   const startedAt = Date.now();
 
+  const tracer = trace.getTracer('apps/server');
   await tracer.startActiveSpan(`${c.req.method} ${path}`, {}, parent, async (span) => {
     try {
       await next();

@@ -31,7 +31,7 @@ Architecture spec: `../docs/prd-agentproofarch-foundation.md` (see also `../docs
 must actually run. Do not weaken lint rules to make either green.
 
 The toolchain is pinned by `.nvmrc` and `engines.node` (Node 24),
-`engines.pnpm` (`>=10`) and `packageManager` (`pnpm@10.34.5`). Run `nvm use`,
+`engines.pnpm` (`>=10`) and `packageManager` (`pnpm@10.34.10`). Run `nvm use`,
 then `corepack enable && corepack prepare --activate`, before installing. Use
 `pnpm add` for dependencies and commit the settled lockfile.
 

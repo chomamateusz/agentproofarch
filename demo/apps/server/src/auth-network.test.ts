@@ -1,4 +1,4 @@
-import { getIp } from 'better-auth/api';
+import { getIP } from 'better-auth/api';
 import { describe, expect, it } from 'vitest';
 
 import { authIpAddressSettings } from '#adapters/auth/create-auth.js';
@@ -33,7 +33,7 @@ describe('trusted auth client IP headers', () => {
 
 describe('the client address the rate limiter buckets on', () => {
   const options = { advanced: { ipAddress: authIpAddressSettings(true, AUTH_TRUSTED_PROXIES) } };
-  const forwarded = (chain: string) => getIp(new Headers({ 'x-forwarded-for': chain }), options);
+  const forwarded = (chain: string) => getIP(new Headers({ 'x-forwarded-for': chain }), options);
 
   it('skips the pinned self-host proxy and keeps the client it forwarded for', () => {
     expect(forwarded('203.0.113.5, 10.247.0.3')).toBe('203.0.113.5');

@@ -18,6 +18,8 @@ The whole deployment topology assumes two vendors — Vercel and Neon — so the
 
 The non-required `dr-acceptance` job creates a disposable k3d cluster with PostgreSQL 16 and MinIO, deploys the checked-in package, and runs two CronJob-derived backups. It proves Job completion, local rotation, an encrypted non-plaintext artifact, its SHA-256 sidecar, an identical offsite copy, restoration through the checked-in `restore.sh` into a scratch Docker Compose database, byte-identical known rows, and refusal of a one-byte-corrupted dump. It also creates the Secret with the README's documented single-env-file `kubectl create secret` form and asserts that every key the CronJob consumes is present.
 
+CI builds its disposable MinIO server and client from the same upstream release tag objects, with source archives and build/runtime images pinned by SHA-256. It imports the images into k3d with `imagePullPolicy: Never`; it neither publishes images nor depends on the discontinued public MinIO image/binary downloads. The source pins live in `demo/ops/backup/ci/Dockerfile.minio`.
+
 That job is package acceptance, not a production DR drill. k3d cannot prove real k3s node storage and restart behavior, a real offsite failure domain or lifecycle policy, Neon compatibility and production-scale dump time, real provider credentials, recovery-key custody, DNS failover, or the stated RPO/RTO. Those remain VPS installation and quarterly-drill evidence.
 
 ## The CronJob model ⏰ \{#the-cronjob-model}
