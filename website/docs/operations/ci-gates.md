@@ -227,3 +227,5 @@ The workflow enforces the concurrency half of that doctrine by serializing **per
 - **`doc-lint` is a named-manifest check**, not proof that every prose-promised guarantee has an enforcer. Some config-regression tests are rule-presence checks rather than fixture-feeding probes.
 - **A false RED is possible** — the documented cold-start flake is the known example. Its consequence is a blocked merge the owner re-runs, which is the correct direction for a fail-closed gate.
 :::
+
+The AI review action accepts Renovate PRs through the explicit `renovate[bot]` allowlist; other bot actors remain denied.

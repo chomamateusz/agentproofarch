@@ -12,6 +12,12 @@ This file was backfilled on 2026-07-26 from merged pull-request history and star
 at PR [#45](https://github.com/chomamateusz/agentproofarch/pull/45); everything
 before that lives in the git history only.
 
+## 2026-12-28
+
+### Fixed
+
+- Permit the Renovate actor to run the fail-closed AI review without allowing other bots ([#135](https://github.com/chomamateusz/agentproofarch/pull/135)).
+
 ## 2026-08-05
 
 ### Added
