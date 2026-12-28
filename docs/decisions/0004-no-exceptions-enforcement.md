@@ -78,9 +78,9 @@ green.
    workflow under `.github/workflows/` references an immutable commit
    SHA, never a mutable tag like `@v4` — a tag can be force-moved onto malicious
    code under an unchanged CI config. A trailing comment records the
-   human-readable version the SHA resolved to (`# v4.3.0`, `# v4.4.0`; a
+   human-readable version the SHA resolved to (`# v4.4.0`, `# v4.4.0`; a
    comment may also record just the major line the pin tracks, like `# v1`
-   for `claude-code-action` pinned at its `v1.0.181` release commit); bumps
+   for `claude-code-action` pinned at its `v1.0.298` release commit); bumps
    come through the same
    Dependabot/Renovate PRs as dependencies and pass both gates.
 

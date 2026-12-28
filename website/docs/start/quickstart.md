@@ -60,7 +60,7 @@ drivable from both the web app and the CLI:
 |---|---|---|
 | **Node** | 24 (`.nvmrc` pins it) | `engines.node` is `24.x`; the CI runner is Node 24. |
 | **[nvm](https://github.com/nvm-sh/nvm)** (or any Node version manager) | any recent | step 1 runs `nvm use` to land on Node 24 from `.nvmrc`; `fnm use`, `mise use` or a direct Node 24 install work just as well. |
-| **pnpm** | `10.34.5` | `packageManager` pins the exact release; `engines.pnpm` requires pnpm 10 or newer. |
+| **pnpm** | `10.34.10` | `packageManager` pins the exact release; `engines.pnpm` requires pnpm 10 or newer. |
 | **Docker** | any recent | `pnpm run db:up` starts Postgres 16 and Mailpit from `docker-compose.dev.yml`. |
 
 Everything runs from `demo/` — it has its own `package.json`. The repository root
