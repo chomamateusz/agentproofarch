@@ -21,7 +21,7 @@ jobs:
   dr-acceptance:
     if: github.repository == 'chomamateusz/agentproofarch'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CLUSTER_NAME: dr-acceptance
       TEST_NAMESPACE: dr-test
@@ -61,6 +61,18 @@ jobs:
             --wait
           kubectl wait --for=condition=Ready node --all --timeout=120s
           kubectl get storageclass local-path
+
+      - name: Build pinned MinIO sources and import into k3d
+        run: |
+          set -Eeuo pipefail
+          docker build --target server --tag agentproofarch-dr-minio:20250422 \
+            --file demo/ops/backup/ci/Dockerfile.minio demo/ops/backup/ci
+          docker build --target client --tag agentproofarch-dr-mc:20250416 \
+            --file demo/ops/backup/ci/Dockerfile.minio demo/ops/backup/ci
+          docker run --rm agentproofarch-dr-minio:20250422 --version
+          docker run --rm agentproofarch-dr-mc:20250416 --version
+          k3d image import --cluster "$CLUSTER_NAME" \
+            agentproofarch-dr-minio:20250422 agentproofarch-dr-mc:20250416
 
       - name: Deploy PostgreSQL 16 and MinIO
         run: |
@@ -142,7 +154,8 @@ jobs:
               spec:
                 containers:
                   - name: minio
-                    image: minio/minio:RELEASE.2025-04-22T22-12-26Z@sha256:a1ea29fa28355559ef137d71fc570e508a214ec84ff8083e39bc5428980b015e
+                    image: agentproofarch-dr-minio:20250422
+                    imagePullPolicy: Never
                     args: ["server", "/data"]
                     env:
                       - name: MINIO_ROOT_USER
@@ -196,7 +209,8 @@ jobs:
                 restartPolicy: Never
                 containers:
                   - name: mc
-                    image: minio/mc:RELEASE.2025-04-16T18-13-26Z@sha256:aead63c77f9db9107f1696fb08ecb0faeda23729cde94b0f663edf4fe09728e3
+                    image: agentproofarch-dr-mc:20250416
+                    imagePullPolicy: Never
                     command: ["/bin/sh", "-c"]
                     args:
                       - |
@@ -393,7 +407,8 @@ jobs:
             restartPolicy: Never
             containers:
               - name: inspector
-                image: minio/mc:RELEASE.2025-04-16T18-13-26Z@sha256:aead63c77f9db9107f1696fb08ecb0faeda23729cde94b0f663edf4fe09728e3
+                image: agentproofarch-dr-mc:20250416
+                imagePullPolicy: Never
                 command: ["/bin/sh", "-c", "sleep 1200"]
                 env:
                   - name: MINIO_ROOT_USER

@@ -1,0 +1,23 @@
+FROM golang:1.24.2-bookworm@sha256:79390b5e5af9ee6e7b1173ee3eac7fadf6751a545297672916b59bfa0ecf6f71 AS server-build
+ADD --checksum=sha256:ac3bc23e5d91981a89921800a931a59aad27146434f952e9a79076b919d8a661 https://codeload.github.com/minio/minio/tar.gz/f19c534b9f457773dcd043d977433e1a71525c3b /source.tar.gz
+WORKDIR /source
+RUN tar -xzf /source.tar.gz --strip-components=1
+RUN CGO_ENABLED=0 GOTOOLCHAIN=local go build -mod=readonly -trimpath -o /out/minio .
+
+FROM golang:1.24.2-bookworm@sha256:79390b5e5af9ee6e7b1173ee3eac7fadf6751a545297672916b59bfa0ecf6f71 AS client-build
+ADD --checksum=sha256:703d2c20ed692c6d534f680276165fd11e006c273ec64a0c8e708b74d6176112 https://codeload.github.com/minio/mc/tar.gz/1e78af443bf0443eb177f26421fe081f08d83dc5 /source.tar.gz
+WORKDIR /source
+RUN tar -xzf /source.tar.gz --strip-components=1
+RUN CGO_ENABLED=0 GOTOOLCHAIN=local go build -mod=readonly -trimpath -o /out/mc .
+
+FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc AS server
+COPY --from=server-build /out/minio /usr/bin/minio
+COPY --from=server-build /source/LICENSE /licenses/LICENSE
+COPY --from=server-build /source/CREDITS /licenses/CREDITS
+ENTRYPOINT ["/usr/bin/minio"]
+
+FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc AS client
+COPY --from=client-build /out/mc /usr/bin/mc
+COPY --from=client-build /source/LICENSE /licenses/LICENSE
+COPY --from=client-build /source/CREDITS /licenses/CREDITS
+ENTRYPOINT ["/usr/bin/mc"]
