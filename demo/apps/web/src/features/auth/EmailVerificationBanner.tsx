@@ -57,8 +57,8 @@ export const EmailVerificationBanner = ({ account }: { account: Account | null }
       }
     >
       <FinePrint variant="caption" component="p">
-        {account.email} is not confirmed yet. Everything here works without it — confirming only
-        unlocks creating your own tenant.
+        {account.email} is not confirmed yet. Your account works without it — confirming
+        unlocks creating your own tenant and claiming a provisioned membership.
       </FinePrint>
       {resend.isSuccess ? (
         <FinePrint variant="caption" component="p" sx={{ mt: '0.4rem' }}>

@@ -50,6 +50,7 @@ describe('MUST-ATOMIC list maps to single-method port operations', () => {
     const methods = entries.map((entry) => `${entry.interfaceName}.${entry.method}`);
     expect(methods).toContain('TenantRepository.createTenantWithOwner');
     expect(methods).toContain('StaffRepository.revokeLastOwnerSafe');
+    expect(methods).toContain('MemberRepository.claimUnbound');
   });
 
   it.each(mustAtomicEntries())(

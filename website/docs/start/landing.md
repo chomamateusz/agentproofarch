@@ -261,7 +261,7 @@ fixed.
 :::
 
 Underneath those gates sit four counts: **{/*count:test-files*/}109{/*/count*/}** test files in the database-free
-run, **{/*count:integration-tests*/}60{/*/count*/}** integration tests against a real Postgres, **{/*count:e2e-tests*/}17{/*/count*/}** Playwright tests,
+run, **{/*count:integration-tests*/}61{/*/count*/}** integration tests against a real Postgres, **{/*count:e2e-tests*/}17{/*/count*/}** Playwright tests,
 and **{/*count:config-regression*/}67{/*/count*/}** config-regression probes.
 
 That last number is the unusual one. Those probes guard the enforcers

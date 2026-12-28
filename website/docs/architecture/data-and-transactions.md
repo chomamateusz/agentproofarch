@@ -66,6 +66,8 @@ it:
 | `TenantRepository.createTenantWithOwner` | a tenant with no owner is unadministrable | single-statement CTE |
 | `StaffRepository.revokeLastOwnerSafe` | two concurrent revokes must never both pass the owner count | single conditional `DELETE` |
 
+| `MemberRepository.claimUnbound` | competing claims grant only one binding | single conditional `UPDATE … RETURNING` |
+
 The tenant + founding grant, in one round-trip
 (`adapters/db/repositories.ts`):
 

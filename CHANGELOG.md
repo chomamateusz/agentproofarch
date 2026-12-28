@@ -16,7 +16,7 @@ before that lives in the git history only.
 
 ### Fixed
 
-- Require verified session email and an atomic repository update for new provisioned membership claims ([#131](https://github.com/chomamateusz/agentproofarch/issues/131)).
+- Require verified session email and an atomic repository update for new provisioned membership claims ([#137](https://github.com/chomamateusz/agentproofarch/pull/137)).
 
 ## 2026-08-05
 

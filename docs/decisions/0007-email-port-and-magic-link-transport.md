@@ -66,7 +66,7 @@ Two forces reshaped that sketch:
    to be kept off production.
 
 4. **Member↔user binding on first sign-in (US-026).** A member provisioned by
-   `ensureMember` has a null `userId` until they first authenticate. Binding
+   `ensureMember` has a null `userId` until they authenticate with a verified email. Binding
    happens in `resolveIdentity`: when no member is yet bound to the account, the
    (tenant, email) member row is claimed (`bindMemberOnSignIn`). It is tenant-
    aware (resolution knows the tenant), idempotent (a bound account short-circuits

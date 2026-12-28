@@ -136,7 +136,9 @@ Reading the interesting rows:
 ### Verification is a capability input 📧 \{#verification-is-a-capability-input}
 
 Email verification here is **soft**: an unconfirmed account signs in and uses
-everything. The single exception is `tenant:create`, because that is the one
+existing memberships and ordinary capabilities. New email-based provisioned
+membership claims require verification during identity resolution. The capability
+exception is `tenant:create`, because that is the one
 action that mints a durable instance-level object under an address nobody has
 proved. The check lives inside `decide`, beside the grant table, not inside
 `createTenant`:

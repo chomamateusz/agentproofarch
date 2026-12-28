@@ -33,7 +33,8 @@ describe('EmailVerificationBanner', () => {
 
     const banner = await screen.findByRole('alert');
     expect(banner).toHaveTextContent('unconfirmed@example.com is not confirmed yet');
-    expect(banner).toHaveTextContent('Everything here works without it');
+    expect(banner).toHaveTextContent('Your account works without it');
+    expect(banner).toHaveTextContent('claiming a provisioned membership');
   });
 
   it('resends the confirmation link for that address and confirms the send', async () => {

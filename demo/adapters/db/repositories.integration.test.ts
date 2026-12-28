@@ -608,6 +608,18 @@ describe('MemberRepository + member use-cases', () => {
     expect(await memberRepo().claimUnbound(tenantB.id, 'atomic@example.com', 'itest-claim-b', '2026-03-03T00:00:00.000Z')).toBeNull();
   });
 
+  it('preserves a committed binding when a profile update uses an older row', async () => {
+    const deps = memberDeps();
+    const created = await ensureMember(staffCtx(tenantA.id), { email: 'profile-claim@example.com' }, deps);
+    if (!created.ok) throw new Error('Expected provisioned member');
+    const older = created.value.member;
+    const bound = await memberRepo().claimUnbound(tenantA.id, older.email, 'itest-profile-claim', '2026-03-02T00:00:00.000Z');
+    expect(bound).not.toBeNull();
+    await memberRepo().update({ ...older, displayName: 'Updated profile' });
+    const current = await memberRepo().findByTenantAndId(tenantA.id, older.id);
+    expect(current).toMatchObject({ userId: 'itest-profile-claim', lastSeenAt: '2026-03-02T00:00:00.000Z', displayName: 'Updated profile' });
+  });
+
   it('ensureMember is idempotent by (tenant, email)', async () => {
     const deps = memberDeps();
     const first = await ensureMember(staffCtx(tenantA.id), { email: 'idem@example.com' }, deps);

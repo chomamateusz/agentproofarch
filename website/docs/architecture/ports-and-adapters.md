@@ -66,14 +66,14 @@ Distilled from `demo/core/server/ports.ts` (plus the one client port in
 |---|---|---|
 | `TodoRepository` | `listByTenant`, `create` | `adapters/db/repositories.ts` |
 | `CardRepository` | `listByTenant(tenantId, board)`, `create`, `updatePositions(tenantId, board, updates)` | `adapters/db/cards-repository.ts` |
-| `MemberRepository` | `listByTenant`, `findByEmail`, `findByTenantAndId`, `create`, `update`, `deleteByTenantAndId` | `adapters/db/members-repository.ts` |
+| `MemberRepository` | `listByTenant`, `findByEmail`, `findByTenantAndId`, `create`, `update`, **`claimUnbound`**, `deleteByTenantAndId` | `adapters/db/members-repository.ts` |
 | `StaffRepository` | `listByTenant`, `findGrant`, `grant`, **`revokeLastOwnerSafe`** | `adapters/db/staff-repository.ts` |
 | `TenantRepository` | `findById`, `findBySlug`, **`createTenantWithOwner`**, `deleteTenant` | `adapters/db/repositories.ts` |
 | `TenantAccessReader` | `listTenantsForStaff`, `findStaffGrant`, `findMember` | `adapters/db/repositories.ts` |
 | `TenantDomainRepository` | resolution reads (`findByDomain` verified-only, `listVerifiedDomains`) + the US-019 CRUD (`listByTenant`, `findAnyByDomain`, `findByTenantAndDomain`, `add`, `setVerified`, `removeByTenantAndDomain`) | `adapters/db/repositories.ts` |
 | `UserDirectory` | `findByEmail` → `DirectoryUser` | `adapters/db/staff-repository.ts` |
 
-The two **bold** methods are the MUST-ATOMIC operations: each is one port method
+The three **bold** methods are the MUST-ATOMIC operations: each is one port method
 precisely so the compiler prevents a caller from half-doing it. Their SQL and their
 probe are in [Data & transactions](data-and-transactions.md).
 

@@ -74,12 +74,14 @@ export const resolveIdentity = async (
 
   const staffGrant = await deps.tenantAccess.findStaffGrant(user.userId, { tenantId: tenant.value.tenant.id });
   // Existing bindings remain valid; new email-based claims require verification.
-  const member =
+  let member =
     (await deps.tenantAccess.findMember(user.userId, tenant.value.tenant.id)) ??
     (await bindMemberOnSignIn(
       { tenantId: tenant.value.tenant.id, userId: user.userId, email: user.email, emailVerified: user.emailVerified },
       deps,
     ));
+
+  if (!member && user.emailVerified) member = await deps.tenantAccess.findMember(user.userId, tenant.value.tenant.id);
 
   if (!staffGrant && !member) {
     return tenant.value.source === 'custom-domain'

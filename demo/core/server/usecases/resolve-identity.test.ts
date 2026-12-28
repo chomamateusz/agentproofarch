@@ -108,6 +108,16 @@ describe('resolveIdentity', () => {
       .toMatchObject({ ok: true, value: { memberId: member.id } });
     expect(rows[0]?.userId).toBe(user.userId);
   });
+  it('resolves simultaneous first requests from the same verified account', async () => {
+    const rows = [{ ...member, userId: null }];
+    const dependencies = deps([], [], rows);
+    const request = { host: 'acme.localhost', tenantHeader: null };
+    const results = await Promise.all([resolveIdentity(user, request, dependencies), resolveIdentity(user, request, dependencies)]);
+    expect(results).toHaveLength(2);
+    for (const result of results) expect(result).toMatchObject({ ok: true, value: { memberId: member.id } });
+    expect(rows[0]?.userId).toBe(user.userId);
+  });
+
   it('rejects anonymous requests', async () => {
     const result = await resolveIdentity(null, { host: 'localhost', tenantHeader: null }, deps([]));
     expect(result).toMatchObject({ ok: false, error: { code: 'unauthorized' } });

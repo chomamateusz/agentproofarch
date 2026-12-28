@@ -84,7 +84,7 @@ Two consequences worth naming:
   guaranteeing no orphans. See [Data & transactions](data-and-transactions.md).
 - **`members.user_id` is nullable on purpose.** `ensureMember` provisions a member
   row before any auth account exists (a payment webhook can create a customer),
-  and the account is claimed on that user's first authenticated tenant resolution.
+  and the account is claimed on that user's first tenant resolution with a verified email, using an atomic conditional update.
 
 ## The identity a use-case sees 👤 \{#the-identity-a-use-case-sees}
 
@@ -109,21 +109,21 @@ export interface Identity {
 or neither (the tenant-less **visitor**). The principal derivation and grant table
 live in [Authorization](authorization.md). `emailVerified` is the one capability
 input that is not a role — it comes straight off the provider through `AuthPort`
-and gates exactly one capability, `tenant:create`
+and gates the `tenant:create` capability and new email-based provisioned membership claims
 ([soft verification](#email-verification-is-soft)).
 
 ## Email verification is soft 📧 \{#email-verification-is-soft}
 
 An account works the moment it exists. There is no "confirm your email to
 continue" wall: `requireEmailVerification` is off — explicitly, not by
-default — so sign-in, boards, todos and membership all work while the address is
+default — so sign-in, boards, todos and existing membership all work while the address is
 unconfirmed. The confirmation mail goes out on sign-up through the same
 `EmailPort` seam as the magic link and the password-reset mail, and following the
 emailed link marks the address verified.
 
-The **only** thing an unconfirmed address cannot do is create a tenant. That is
-the one action that mints a durable instance-level object under an address nobody
-proved, and it is enforced as a domain decision inside `decide`, so
+An unconfirmed address cannot create a tenant or claim a provisioned membership
+by email. Tenant creation mints a durable instance-level object under an address
+nobody proved, and it is enforced as a domain decision inside `decide`, so
 `canCreateTenant` reports the same verdict the create route enforces
 ([Verification is a capability
 input](authorization.md#verification-is-a-capability-input)).

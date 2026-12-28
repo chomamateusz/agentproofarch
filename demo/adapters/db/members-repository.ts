@@ -43,13 +43,11 @@ export const createMemberRepository = (db: Db): MemberRepository => ({
     await db
       .update(members)
       .set({
-        userId: member.userId,
         email: member.email,
         displayName: member.displayName,
         tags: member.tags,
         marketingConsents: member.marketingConsents,
         externalCustomerIds: member.externalCustomerIds,
-        lastSeenAt: member.lastSeenAt,
       })
       .where(and(eq(members.tenantId, member.tenantId), eq(members.id, member.id)));
   },

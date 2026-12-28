@@ -1131,6 +1131,8 @@ prevents a caller from half-doing it) backed by a sanctioned idiom:
   grant delete, as one conditional `DELETE … WHERE … AND (owner count > 1)`, so
   two concurrent revokes can never both pass the count and drop the tenant to
   zero owners (§Data conventions, invariant matrix). Single conditional statement.
+- `MemberRepository.claimUnbound` — claim a provisioned membership only while
+  `user_id IS NULL`, scoped by tenant and email. Single conditional `UPDATE … RETURNING`.
 <!-- MUST-ATOMIC:end -->
 
 — **TYPE**: each MUST-ATOMIC operation is a single port method whose signature
