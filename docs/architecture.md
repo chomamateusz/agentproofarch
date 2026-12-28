@@ -1036,7 +1036,7 @@ opaque token.
 Except for card moves, current aggregates resolve concurrent writes by LWW — the later write
 wins, unconditionally — and that is the *documented contract*, not an
 accident: todos are short-lived, per-tenant rows where a lost
-update costs a re-drag, not data. The named upgrade is a `version` column
+update costs a retry, not data. The named upgrade is a `version` column
 with optimistic concurrency (`WHERE version = $expected`, miss → the existing
 `conflict` error code, exit 6), adopted **per aggregate** when its trigger
 fires: the first aggregate where two writers plausibly edit the same
