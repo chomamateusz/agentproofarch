@@ -122,9 +122,9 @@ export const grantsFor = (
 /**
  * Capabilities that additionally require a verified email address (owner
  * decision 2026-08-02, "soft verification"). Everything else works the moment an
- * account exists — unverified sign-in, boards, todos, membership — so the only
- * thing an unconfirmed address cannot do is mint a new tenant, the one action
- * that creates a durable instance-level object under an address nobody proved.
+ * account exists — unverified sign-in, boards, todos and existing membership.
+ * Claiming a provisioned membership separately requires a verified address in
+ * bindMember; this capability gate controls creating a new tenant.
  * Keeping it here rather than in the use-case means the same rule answers both
  * the `authorize` gate and the reported `canCreateTenant` verdict.
  */
