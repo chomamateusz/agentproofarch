@@ -321,6 +321,24 @@ describe('CardRepository', () => {
     expect(byId.get(cardA1.id)).toMatchObject({ column: 'todo', position: 0 });
   });
 
+  it('accepts exactly one of two concurrent moves from the same board snapshot', async () => {
+    const expected = await cardRepo().listByTenant(tenantA.id, 'personal');
+    const firstMove = expected.map((card, position) => ({
+      id: card.id, column: 'done' as const, position,
+    }));
+    const secondMove = expected.map((card, position) => ({
+      id: card.id, column: 'todo' as const, position,
+    }));
+    const outcomes = await Promise.all([
+      cardRepo().updatePositions(tenantA.id, 'personal', firstMove, expected),
+      cardRepo().updatePositions(tenantA.id, 'personal', secondMove, expected),
+    ]);
+    expect(outcomes.filter(Boolean)).toHaveLength(1);
+    const winner = outcomes[0] ? firstMove : secondMove;
+    const actual = await cardRepo().listByTenant(tenantA.id, 'personal');
+    expect(actual.map(({ id, column, position }) => ({ id, column, position }))).toEqual(winner);
+  });
+
   it('updatePositions is tenant-scoped: another tenant cannot renumber these cards', async () => {
     const before = (await cardRepo().listByTenant(tenantB.id, 'personal')).find((c) => c.id === cardB1.id);
     // tenantA attempts to move tenantB's card — the id/tenant guard makes it a no-op.

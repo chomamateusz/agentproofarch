@@ -16,7 +16,7 @@ before that lives in the git history only.
 
 ### Fixed
 
-- Apply concurrent card moves atomically or return a retryable conflict instead of silently losing a move.
+- Apply concurrent card moves atomically or return a retryable conflict instead of silently losing a move ([#132](https://github.com/chomamateusz/agentproofarch/pull/132)).
 
 ## 2026-08-05
 
