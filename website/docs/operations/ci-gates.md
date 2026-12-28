@@ -212,7 +212,7 @@ The workflow enforces the concurrency half of that doctrine by serializing **per
 
 ## Cross-cutting hardening 🔒 \{#cross-cutting-hardening}
 
-- **Every `uses:` is pinned to a full commit SHA**, never a mutable tag, with a trailing comment recording the human-readable version the SHA resolved to (`# v4.3.0` for `actions/checkout`, `# v4` for `pnpm/action-setup`, `# v4.4.0` for `actions/setup-node`, and `# v1` for `anthropics/claude-code-action`, whose pinned commit is its `v1.0.181` release — the comment records the major line the pin tracks). A tag can be force-moved onto malicious code under an unchanged CI config.
+- **Every `uses:` is pinned to a full commit SHA**, never a mutable tag, with a trailing comment recording the human-readable version the SHA resolved to (`# v4.3.0` for `actions/checkout`, `# v4` for `pnpm/action-setup`, `# v7.2.0` for `actions/setup-node`, and `# v1` for `anthropics/claude-code-action`, whose pinned commit is its `v1.0.181` release — the comment records the major line the pin tracks). A tag can be force-moved onto malicious code under an unchanged CI config.
 - **Every container image the workflows name is pinned by digest**, as `tag@sha256:…` — the service containers (`postgres:16`, `axllent/mailpit:v1.21`), the `dr-acceptance` cluster image (`rancher/k3s`) and every image inside the manifests and compose file that drill writes (`postgres:16-bookworm`, `minio/minio`, `minio/mc`, `alpine:3.20`). The tag stays in front of the digest so the version is still readable. This covers `.github/workflows` only; the repository's own Compose files are not part of this pin.
 - **Every job is canonical-repository guarded**, directly with `if: github.repository == 'chomamateusz/agentproofarch'` or transitively through a guarded dependency. `approve-visuals` is the transitive case: it cannot run unless its `guard` job ran and accepted the command. The repo is public and therefore forkable; a fork must never spend Actions minutes or fail on missing secrets and services.
 - **pnpm is installed before Node setup**, then Node 24 uses `cache: pnpm` with an explicit `cache-dependency-path`, so each workflow caches against the right `pnpm-lock.yaml` (`demo/` or `website/`).
@@ -227,3 +227,5 @@ The workflow enforces the concurrency half of that doctrine by serializing **per
 - **`doc-lint` is a named-manifest check**, not proof that every prose-promised guarantee has an enforcer. Some config-regression tests are rule-presence checks rather than fixture-feeding probes.
 - **A false RED is possible** — the documented cold-start flake is the known example. Its consequence is a blocked merge the owner re-runs, which is the correct direction for a fail-closed gate.
 :::
+
+The AI review action accepts Renovate PRs through the explicit `renovate[bot]` allowlist; other bot actors remain denied.
